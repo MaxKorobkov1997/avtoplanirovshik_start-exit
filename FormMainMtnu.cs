@@ -23,6 +23,11 @@ namespace avtoplanirovshik_start_exit.git
 
         private void FormMainMtnu_Load(object sender, EventArgs e)
         {
+            if (!Directory.Exists(Static.path))
+            {
+                Directory.CreateDirectory(Static.path);
+                // Код, который выполнится только один раз при создании папки
+            }
             LoadSettings();
             button1.Font = Static.font;
             button2.Font = Static.font;
@@ -52,29 +57,35 @@ namespace avtoplanirovshik_start_exit.git
 
         private void timer1_Tick(object sender, EventArgs e)
         {
-            DateTime now = DateTime.Now;
-            //Console.WriteLine($"D: {now.ToString("D")}"); //D: 6 января 2022 г.
-            //Console.WriteLine($"d: {now.ToString("d")}"); //d: 06.01.2022
-            //Console.WriteLine($"F: {now.ToString("F")}"); //F: 6 января 2022 г. 14:45:20
-            //Console.WriteLine($"f: {now:f}"); //f: 6 января 2022 г. 14:45
-            //Console.WriteLine($"G: {now:G}"); //G: 06.01.2022 14:45:20
-            //Console.WriteLine($"g: {now:g}"); //g: 06.01.2022 14:45
-            //Console.WriteLine($"M: {now:M}"); //M: 6 января
-            //Console.WriteLine($"O: {now:O}"); //O: 2022-01-06T14:45:20.3942344+04:00
-            //Console.WriteLine($"o: {now:o}"); //o: 2022-01-06T14:45:20.3942344+04:00
-            //Console.WriteLine($"R: {now:R}"); //R: Thu, 06 Jan 2022 14:45:20 GMT
-            //Console.WriteLine($"s: {now:s}"); //s: 2022-01-06T14:45:20
-            clock.Text = $"{now:T} {now:dddd}"; //T: 14:45:20
-            //Console.WriteLine($"t: {now:t}"); //t: 14:45
-            //Console.WriteLine($"U: {now:U}"); //U: 6 января 2022 г. 10:45:20
-            //Console.WriteLine($"u: {now:u}"); //u: 2022-01-06 14:45:20
-            //Console.WriteLine($"Y: {now:Y}"); //Y: январь 2022 г.
-            if ($"{now:T}" == appSettings.StartTime.Replace(" ", ""))
-                if (check($"{now:dddd}"))
-                    start_exit_proc(Static.file_start, true);
-            if ($"{now:T}" == appSettings.StopTime.Replace(" ", ""))
-                if (check($"{now:dddd}"))
-                    start_exit_proc(Static.file_exit, false);
+            try
+            {
+                DateTime now = DateTime.Now;
+                //Console.WriteLine($"D: {now.ToString("D")}"); //D: 6 января 2022 г.
+                //Console.WriteLine($"d: {now.ToString("d")}"); //d: 06.01.2022
+                //Console.WriteLine($"F: {now.ToString("F")}"); //F: 6 января 2022 г. 14:45:20
+                //Console.WriteLine($"f: {now:f}"); //f: 6 января 2022 г. 14:45
+                //Console.WriteLine($"G: {now:G}"); //G: 06.01.2022 14:45:20
+                //Console.WriteLine($"g: {now:g}"); //g: 06.01.2022 14:45
+                //Console.WriteLine($"M: {now:M}"); //M: 6 января
+                //Console.WriteLine($"O: {now:O}"); //O: 2022-01-06T14:45:20.3942344+04:00
+                //Console.WriteLine($"o: {now:o}"); //o: 2022-01-06T14:45:20.3942344+04:00
+                //Console.WriteLine($"R: {now:R}"); //R: Thu, 06 Jan 2022 14:45:20 GMT
+                //Console.WriteLine($"s: {now:s}"); //s: 2022-01-06T14:45:20
+                clock.Text = $"{now:T} {now:dddd}"; //T: 14:45:20
+                //Console.WriteLine($"t: {now:t}"); //t: 14:45
+                //Console.WriteLine($"U: {now:U}"); //U: 6 января 2022 г. 10:45:20
+                //Console.WriteLine($"u: {now:u}"); //u: 2022-01-06 14:45:20
+                //Console.WriteLine($"Y: {now:Y}"); //Y: январь 2022 г.
+                if (appSettings.StartTime.Replace(" ", "") == null)
+                    return;
+                if ($"{now:T}" == appSettings.StartTime.Replace(" ", ""))
+                    if (check($"{now:dddd}"))
+                        start_exit_proc(Static.file_start, true);
+                if ($"{now:T}" == appSettings.StopTime.Replace(" ", ""))
+                    if (check($"{now:dddd}"))
+                        start_exit_proc(Static.file_exit, false);
+            }
+            catch { }
         }
         private void start_exit_proc(string filePath, bool isStart)
         {
@@ -82,7 +93,7 @@ namespace avtoplanirovshik_start_exit.git
 
             foreach (var line in File.ReadLines(filePath))
             {
-                string path = line.Trim();
+                string path = line.Trim();//
                 if (string.IsNullOrEmpty(path)) continue;
 
                 if (isStart)
@@ -143,7 +154,21 @@ namespace avtoplanirovshik_start_exit.git
 
         public void LoadSettings()
         {
-            if (!File.Exists(Static.settingsPath)) return; // первый запуск — всё по умолчанию
+            if (!File.Exists(Static.settingsPath))
+            {
+                appSettings = new AppSettings();
+                appSettings.Monday = false;
+                appSettings.Thursday = false;
+                appSettings.Wednesday = false;
+                appSettings.Thursday = false;
+                appSettings.Friday = false;
+                appSettings.Saturday = false;
+                appSettings.Sunday = false;
+
+                appSettings.StartTime = "";
+                appSettings.StopTime = "";
+                return; // первый запуск — всё по умолчанию
+            }
 
             try
             {

@@ -35,18 +35,19 @@ namespace avtoplanirovshik_start_exit.git
             listBox1.Font = Static.font;
             button1.Font = Static.font;
             listBox1.Items.Clear();
-            listBox1.Items.AddRange(Chit(Static.file_start).ToArray());
+            listBox1.Items.AddRange(Chit(Static.file_exit).ToArray());
         }
 
         private List<string> Chit(string str)
         {
             List<string> a = new List<string>();
-            using (StreamReader sr = new StreamReader(str, Encoding.GetEncoding("UTF-8")))
-            {
-                string line;
-                while ((line = sr.ReadLine()) != null)
-                    a.Add(line);
-            }
+            if (File.Exists(str))
+                using (StreamReader sr = new StreamReader(str, Encoding.GetEncoding("UTF-8")))
+                {
+                    string line;
+                    while ((line = sr.ReadLine()) != null)
+                        a.Add(line);
+                }
             return a;
         }
     }
